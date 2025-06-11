@@ -1,7 +1,25 @@
 ## Portfolio
 
-[Network Management Platform](/network)
+[Platform Architecture](/network)
 <img class="feature" src="images/network.jpg?raw=true"/>
+
+---
+
+[IOT / Embedded](/electronics)
+<img class="feature" src="images/electronics.jpg?raw=true"/>
+
+
+[Infrastructure](/architecture)
+<img class="feature" src="images/architecture.jpg?raw=true"/>
+
+---
+<!--  
+[Windows C# Applications](/windows)
+<img class="feature" src="images/windows.jpg?raw=true"/> -->
+
+
+[Dashboard Applications](/Platform)
+<img class="feature" src="images/iotmicrocloud.jpg?raw=true"/>
 
 ---
 
@@ -9,26 +27,6 @@
 <img  class="feature" src="images/science.jpg?raw=true"/>
 
 ---
-
-[Systems Architecture](/architecture)
-<img class="feature" src="images/architecture.jpg?raw=true"/>
-
----
- 
-[Windows C# Applications](/windows)
-<img class="feature" src="images/windows.jpg?raw=true"/>
-
----
-
-[IOT Applications](/iot)
-<img class="feature" src="images/iotmicrocloud.jpg?raw=true"/>
- 
----
-
-[Electronics](/electronics)
-<img class="feature" src="images/electronics.jpg?raw=true"/>
-
-
 
 ### My Companies
 
