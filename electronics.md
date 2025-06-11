@@ -1,12 +1,32 @@
-## COMING SOON  
   
 ### Overview:  
-DIY & Hobbyist hacker.  
-Atmega micros, homebrew circuits, power electronics, controllers and ecclectic experiments.  
+Embedded programming and integration with external sensors, api's, HMI/applications, and bluetooth communication.  
+  
 
-### Current project:  
-D20 drums for electronic musicians.  
-Homepage can be found here, although still under construction as of Feb 2025, I hope to have the mobile application finished and tested soon!
-  
-  
-[D20 Drums](http://d20drums.com)  
+Hands-on with Arduino and IDF frameworks, RTOS, etc.
+Wide array of experiences and background with consumer devices, industrial applications and protocols, etc.  
+
+#### Experience:  
+Creating backend API's and services  
+Angular dashboards, Python GUI  
+3D CAD for product design and 3D enclosures  
+
+#### Skills: 
+Embedded C, ESP32/Arduino, Flutter, AWS, and CLI/Python.
+
+
+
+<img class='feature' src="images/IOT0.jpg?raw=true"/>
+<br><br>  
+<img class='feature' src="images/IOT1.jpg?raw=true"/>
+<br><br>
+<img class='feature' src="images/IOT2.jpg?raw=true"/>
+<br><br>
+<img class='feature' src="images/IOT3.jpg?raw=true"/>
+<br><br>
+<img class='feature' src="images/IOT4.jpg?raw=true"/>
+<br><br>
+<img class='feature' src="images/IOT5.jpg?raw=true"/>
+<br><br>
+
+ 
