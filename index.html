@@ -12,6 +12,12 @@
 body{margin:0}
 a{color:#0b7a55}a:hover{color:#075a3e}
 
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter { min-height: 44px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: #12151a; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.filter:hover { background: #e9ecf0; }
+.filter[aria-pressed="true"] { background: #12151a; color: #ffffff; }
+.filter:focus-visible { outline: 2px solid #0b7a55; outline-offset: 2px; }
+section[hidden] { display: none !important; }
 .pop-open { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; }
 .pop-title { letter-spacing: inherit; line-height: inherit; }
 .pop-title:hover, .pop-title:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: #0b7a55; }
@@ -71,17 +77,26 @@ dialog.pop::backdrop { background: rgba(18,21,26,.55); }
 <div style="background: #f6f7f9; color: #12151a; font-family: Manrope, 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.5; min-height: 100vh">
 <div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 0 40px 72px; display: flex; flex-direction: column; gap: 64px">
 
-<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 22px 0; border-bottom: 1px solid #dde1e6">
-<div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap">
-<span style="font-size: 18px; font-weight: 700; letter-spacing: -0.01em">Matt Hicks</span>
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 22px 0; border-bottom: 1px solid #dde1e6">
+<div style="display: flex; align-items: center; gap: 16px">
+<img src="images/profile.jpg" alt="Matt Hicks" width="72" height="72" style="flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid #dde1e6">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap">
+<span style="font-size: 20px; font-weight: 700; letter-spacing: -0.01em">Matt Hicks</span>
 <span style="color: #59616c; font-size: 14px">Systems and cloud architect</span>
 </div>
-<nav aria-label="Sections" style="display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 14px">
-<a href="#own" style="color: #12151a; text-decoration: none">Own projects</a>
-<a href="#client" style="color: #12151a; text-decoration: none">Client work</a>
-<a href="#personal" style="color: #12151a; text-decoration: none">Personal</a>
-<a href="https://github.com/mattehicks">GitHub</a>
+<div style="display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 14px">
+<a href="mailto:mattehicks@gmail.com">mattehicks@gmail.com</a>
 <a href="https://www.linkedin.com/in/matthew-e-hicks">LinkedIn</a>
+<a href="https://github.com/mattehicks">GitHub</a>
+</div>
+</div>
+</div>
+<nav aria-label="Show projects" class="filters">
+<button type="button" class="filter" data-f="all" aria-pressed="true">All</button>
+<button type="button" class="filter" data-f="own" aria-pressed="false">Own projects</button>
+<button type="button" class="filter" data-f="client" aria-pressed="false">Client work</button>
+<button type="button" class="filter" data-f="personal" aria-pressed="false">Personal</button>
 </nav>
 </header>
 
@@ -541,6 +556,13 @@ dialog.pop::backdrop { background: rgba(18,21,26,.55); }
     if (e.key === 'ArrowRight') open(next.dataset.p);
   });
   dlg.addEventListener('close', function () { if (trigger) { trigger.focus({ preventScroll: true }); trigger = null; } });
+  var filters = document.querySelectorAll('.filter');
+  var groups = ['own', 'client', 'personal'];
+  function show(f) {
+    groups.forEach(function (g) { document.getElementById(g).hidden = !(f === 'all' || f === g); });
+    Array.prototype.forEach.call(filters, function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === f)); });
+  }
+  Array.prototype.forEach.call(filters, function (b) { b.addEventListener('click', function () { show(b.dataset.f); }); });
   window.addEventListener('popstate', sync);
   window.addEventListener('hashchange', sync);
   sync();
