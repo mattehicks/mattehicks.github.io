@@ -9,60 +9,146 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap">
 <style>
-body{margin:0}
-a{color:#0b7a55}a:hover{color:#075a3e}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #f6f7f9; color: #12151a; font-family: Manrope, 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+a { color: #0b7a55; }
+a:hover { color: #075a3e; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; }
+.mono { font-family: 'JetBrains Mono', Consolas, monospace; }
 
-.filters { display: flex; flex-wrap: wrap; gap: 6px; }
-.filter { min-height: 44px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: #12151a; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.filter:hover { background: #e9ecf0; }
+.shell { display: grid; grid-template-columns: 300px minmax(0, 1fr); max-width: 2200px; margin: 0 auto; min-height: 100vh; }
+
+.rail { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 26px; padding: 36px 28px 28px; background: #ffffff; border-right: 1px solid #dde1e6; }
+.rail-id { display: flex; flex-direction: column; gap: 16px; }
+.rail-photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 1px solid #dde1e6; }
+.rail-name { display: flex; flex-direction: column; gap: 2px; }
+.name { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.role { font-size: 14px; color: #59616c; }
+.rail-contact { display: flex; flex-direction: column; gap: 6px; font-size: 14px; overflow-wrap: anywhere; }
+.filters { display: flex; flex-direction: column; gap: 4px; padding-top: 22px; border-top: 1px solid #dde1e6; }
+.filter { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #12151a; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.filter .mono { font-size: 13px; font-weight: 400; color: #59616c; }
+.filter:hover { background: #eef0f3; }
 .filter[aria-pressed="true"] { background: #12151a; color: #ffffff; }
-.filter:focus-visible { outline: 2px solid #0b7a55; outline-offset: 2px; }
-section[hidden] { display: none !important; }
-.pop-open { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; }
-.pop-title { letter-spacing: inherit; line-height: inherit; }
+.filter[aria-pressed="true"] .mono { color: #c9ced5; }
+.filter:focus-visible, .pop-open:focus-visible, .pop-x:focus-visible, .pop-nav:focus-visible { outline: 2px solid #0b7a55; outline-offset: 2px; border-radius: 6px; }
+.rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 22px; border-top: 1px solid #dde1e6; font-size: 14px; }
+
+.main { min-width: 0; padding: 36px clamp(24px, 3vw, 56px) 56px; display: flex; flex-direction: column; gap: 48px; }
+.intro { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 28px; padding-bottom: 24px; border-bottom: 1px solid #dde1e6; }
+.intro h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+.intro p { font-size: 17px; color: #59616c; }
+.group { display: flex; flex-direction: column; gap: 20px; }
+.group[hidden] { display: none; }
+.group-head { display: flex; align-items: baseline; gap: 12px; }
+.group-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.group-head .mono { font-size: 13px; color: #0b7a55; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.card { display: flex; flex-direction: column; background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; }
+.card-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; border-bottom: 1px solid #dde1e6; background: #eceff3; }
+.card-body { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 16px 20px 16px; }
+.card h3 { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.card p { font-size: 14px; color: #454c55; }
+.card-foot, .row-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; font-size: 13px; color: #59616c; }
+.card-foot { margin-top: auto; padding-top: 10px; }
+.card-foot a, .row-foot a { font-size: 14px; }
+.card-feature { grid-column: span 2; grid-row: span 2; }
+.card-feature .card-img { flex: 1 1 0; height: 0; min-height: 260px; aspect-ratio: auto; }
+.card-feature .card-body { flex: none; }
+.card-feature h3 { font-size: 24px; letter-spacing: -0.015em; }
+.card-feature p { font-size: 16px; }
+.card:has(.pop-open), .row:has(.pop-open) { transition: border-color .15s, box-shadow .15s; }
+.card:has(.pop-open):hover { border-color: #b9c0c8; box-shadow: 0 4px 18px rgba(18,21,26,.07); }
+
+.rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 0 40px; border-top: 1px solid #dde1e6; }
+.row { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid #dde1e6; }
+.row-img { flex: none; width: 104px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid #dde1e6; background: #eceff3; }
+.row-none { display: flex; align-items: center; justify-content: center; background: #ffffff; font-size: 13px; color: #59616c; }
+.row-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.row h3 { font-size: 16px; font-weight: 600; }
+.row p { font-size: 14px; color: #454c55; }
+.row-foot { justify-content: flex-start; }
+
+.foot { padding-top: 20px; border-top: 1px solid #dde1e6; font-size: 14px; color: #59616c; }
+
+.pop-open { color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; }
+.pop-title { font-weight: inherit; letter-spacing: inherit; line-height: inherit; }
 .pop-title:hover, .pop-title:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: #0b7a55; }
 .pop-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -6px 0; font-size: 14px; font-weight: 600; color: #0b7a55; }
 .pop-more::after { content: ""; width: 7px; height: 7px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
 .pop-more:hover { color: #075a3e; }
 .pop-more:hover::after { transform: translateX(3px) rotate(45deg); }
-.pop-open:focus-visible, .pop-x:focus-visible, .pop-nav:focus-visible { outline: 2px solid #0b7a55; outline-offset: 3px; border-radius: 4px; }
 .pop-img { cursor: pointer; }
-article:has(.pop-open) { transition: border-color .15s, box-shadow .15s; }
-article:has(.pop-open):hover { border-color: #b9c0c8 !important; box-shadow: 0 4px 18px rgba(18,21,26,.07); }
 
 html:has(dialog[open]) { overflow: hidden; }
-dialog.pop { width: min(860px, calc(100vw - 48px)); max-height: min(88vh, 980px); padding: 0; border: 1px solid #dde1e6; border-radius: 16px; background: #ffffff; color: #12151a; font-family: Manrope, 'Segoe UI', system-ui, sans-serif; font-size: 16px; line-height: 1.6; box-shadow: 0 24px 80px rgba(18,21,26,.28); overflow: hidden; }
+dialog.pop { width: min(1480px, calc(100vw - 64px)); height: min(90vh, 1100px); max-width: none; max-height: none; padding: 0; border: 1px solid #dde1e6; border-radius: 16px; background: #ffffff; color: #12151a; font-size: 16px; line-height: 1.6; box-shadow: 0 24px 80px rgba(18,21,26,.28); overflow: hidden; }
 dialog.pop[open] { display: flex; flex-direction: column; }
 dialog.pop::backdrop { background: rgba(18,21,26,.55); }
-.pop-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 20px 18px 32px; border-bottom: 1px solid #dde1e6; }
+.pop-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 20px 18px 36px; border-bottom: 1px solid #dde1e6; }
 .pop-meta { margin: 0 0 4px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #0b7a55; }
-.pop-head h2 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.pop-head h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; outline: none; }
 .pop-x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: #454c55; cursor: pointer; }
 .pop-x:hover { background: #eef0f3; color: #12151a; }
-.pop-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px 32px 28px; }
-.pop-body > * { max-width: 68ch; }
+.pop-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.pop-col { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 28px 36px 32px; }
+.pop-col-media { background: #f6f7f9; border-left: 1px solid #dde1e6; display: flex; flex-direction: column; gap: 22px; }
+.pop-col-text > *, .pop-text > * { max-width: 64ch; }
 .pop-body p { margin: 0 0 14px; color: #2b3138; }
-.pop-body .pop-lead { font-size: 18px; line-height: 1.5; color: #12151a; margin-bottom: 20px; }
+.pop-body .pop-lead { font-size: 19px; line-height: 1.5; color: #12151a; margin-bottom: 22px; }
 .pop-body h3 { margin: 26px 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #59616c; }
 .pop-body ul { margin: 0 0 14px; padding-left: 20px; color: #2b3138; }
 .pop-body li { margin-bottom: 4px; }
-.pop-body figure { max-width: none; margin: 18px 0 22px; }
-.pop-body figure img { display: block; width: 100%; height: auto; max-height: 520px; object-fit: contain; background: #f6f7f9; border: 1px solid #dde1e6; border-radius: 10px; }
+.pop-body figure { margin: 0; }
+.pop-gallery { display: flex; flex-direction: column; gap: 22px; }
+.pop-body figure img { width: 100%; height: auto; background: #ffffff; border: 1px solid #dde1e6; border-radius: 10px; }
 .pop-body figure a { display: block; cursor: zoom-in; }
 .pop-body figcaption { margin-top: 8px; font-size: 13px; color: #59616c; }
-.pop-stack { max-width: none !important; margin: 26px 0 0 !important; padding-top: 16px; border-top: 1px solid #dde1e6; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; line-height: 1.6; color: #454c55 !important; }
-.pop-stack span { display: block; margin-bottom: 4px; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #59616c; }
+.pop-stack { margin: 26px 0 0 !important; padding-top: 16px; border-top: 1px solid #dde1e6; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; line-height: 1.6; color: #454c55 !important; }
+.pop-stack span { display: block; margin-bottom: 4px; font-family: Manrope, sans-serif; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #59616c; }
 .pop-link { margin: 14px 0 0 !important; font-size: 15px; font-weight: 600; }
 .pop-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; border-top: 1px solid #dde1e6; background: #f6f7f9; }
-.pop-nav { min-height: 44px; padding: 0 14px; border: 1px solid #dde1e6; border-radius: 10px; background: #ffffff; color: #12151a; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pop-nav { min-height: 44px; padding: 0 14px; border: 1px solid #dde1e6; border-radius: 10px; background: #ffffff; color: #12151a; font-size: 14px; font-weight: 600; cursor: pointer; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pop-nav:hover { border-color: #b9c0c8; }
 .pop-count { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c; white-space: nowrap; }
+
+@media (min-width: 1500px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+  .main { gap: 56px; }
+}
+@media (max-width: 1099px) {
+  .shell { display: block; }
+  .rail { position: static; height: auto; overflow: visible; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 20px 24px; border-right: 0; border-bottom: 1px solid #dde1e6; }
+  .rail-id { flex-direction: row; align-items: center; }
+  .rail-photo { width: 72px; height: 72px; }
+  .name { font-size: 20px; }
+  .rail-contact { flex-direction: row; flex-wrap: wrap; gap: 2px 16px; flex: 1 1 260px; }
+  .filters { flex-direction: row; flex-wrap: wrap; gap: 6px; padding-top: 0; border-top: 0; flex: 1 1 100%; }
+  .filter { border-radius: 999px; padding: 0 16px; gap: 8px; }
+  .rail-foot { margin-top: 0; padding-top: 0; border-top: 0; flex-direction: row; flex-wrap: wrap; gap: 2px 16px; flex: 1 1 100%; }
+  .main { padding: 28px 24px 48px; gap: 40px; }
+  .pop-body { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: 24px 28px 28px; }
+  .pop-col { display: contents; }
+  .pop-lead { order: 1; }
+  .pop-hero { order: 2; margin-bottom: 22px; }
+  .pop-text { order: 3; }
+  .pop-gallery { order: 4; margin-top: 26px; }
+  dialog.pop { width: min(860px, calc(100vw - 32px)); height: auto; max-height: 90vh; }
+}
 @media (max-width: 640px) {
-  dialog.pop { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .intro h1 { font-size: 32px; }
+  .card-feature { grid-column: auto; grid-row: auto; }
+  .card-feature .card-img { flex: none; height: auto; min-height: 0; aspect-ratio: 16 / 9; }
+  .card-feature h3 { font-size: 20px; }
+  .rows { grid-template-columns: minmax(0, 1fr); }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  dialog.pop { width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
   .pop-head { padding: 16px 10px 14px 20px; }
   .pop-head h2 { font-size: 22px; }
   .pop-body { padding: 20px 20px 24px; }
-  .pop-body .pop-lead { font-size: 17px; }
   .pop-foot { padding: 8px 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -74,268 +160,224 @@ dialog.pop::backdrop { background: rgba(18,21,26,.55); }
 </style>
 </head>
 <body>
-<div style="background: #f6f7f9; color: #12151a; font-family: Manrope, 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.5; min-height: 100vh">
-<div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 0 40px 72px; display: flex; flex-direction: column; gap: 64px">
+<div class="shell">
 
-<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 22px 0; border-bottom: 1px solid #dde1e6">
-<div style="display: flex; align-items: center; gap: 16px">
-<img src="images/profile.jpg" alt="Matt Hicks" width="72" height="72" style="flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid #dde1e6">
-<div style="display: flex; flex-direction: column; gap: 4px">
-<div style="display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap">
-<span style="font-size: 20px; font-weight: 700; letter-spacing: -0.01em">Matt Hicks</span>
-<span style="color: #59616c; font-size: 14px">Systems and cloud architect</span>
+<aside class="rail">
+<div class="rail-id">
+<img class="rail-photo" src="images/profile.jpg" alt="Matt Hicks" width="96" height="96">
+<div class="rail-name">
+<span class="name">Matt Hicks</span>
+<span class="role">Systems and cloud architect</span>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 14px">
+</div>
+<div class="rail-contact">
 <a href="mailto:mattehicks@gmail.com">mattehicks@gmail.com</a>
 <a href="https://www.linkedin.com/in/matthew-e-hicks">LinkedIn</a>
 <a href="https://github.com/mattehicks">GitHub</a>
 </div>
-</div>
-</div>
 <nav aria-label="Show projects" class="filters">
-<button type="button" class="filter" data-f="all" aria-pressed="true">All</button>
-<button type="button" class="filter" data-f="own" aria-pressed="false">Own projects</button>
-<button type="button" class="filter" data-f="client" aria-pressed="false">Client work</button>
-<button type="button" class="filter" data-f="personal" aria-pressed="false">Personal</button>
+<button type="button" class="filter" data-f="all" aria-pressed="true"><span>All</span><span class="mono">19</span></button>
+<button type="button" class="filter" data-f="own" aria-pressed="false"><span>Own projects</span><span class="mono">05</span></button>
+<button type="button" class="filter" data-f="client" aria-pressed="false"><span>Client work</span><span class="mono">07</span></button>
+<button type="button" class="filter" data-f="personal" aria-pressed="false"><span>Personal</span><span class="mono">07</span></button>
 </nav>
+<div class="rail-foot">
+<a href="http://bigdatasoup.com/">Big Data Soup LLC</a>
+<a href="http://iotmicrocloud.com/">IOT Micro-Cloud LLC</a>
+</div>
+</aside>
+
+<main class="main">
+<header class="intro">
+<h1>Projects</h1>
+<p>Software platforms, cloud infrastructure and embedded hardware. Independent consultant since 2010.</p>
 </header>
 
-<section style="display: flex; flex-direction: column; gap: 14px; max-width: 760px">
-<h1 style="margin: 0; font-size: 44px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1">Projects</h1>
-<p style="margin: 0; font-size: 17px; color: #59616c">Software platforms, cloud infrastructure and embedded hardware. Independent consultant since 2010.</p>
-</section>
-
-<section id="own" style="display: flex; flex-direction: column; gap: 22px">
-<div style="display: flex; align-items: baseline; gap: 12px">
-<h2 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em">Own projects</h2>
-<span style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #0b7a55">05</span>
-</div>
-<div style="display: flex; flex-wrap: wrap; gap: 20px">
-<article style="flex: 2 1 480px; min-width: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
-<img src="images/projects/launchparts.jpg" alt="LaunchParts screenshot" data-p="launchparts" class="pop-img" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; border-bottom: 1px solid #dde1e6">
-<div style="padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 8px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px">
-<h3 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.015em"><button type="button" class="pop-open pop-title" data-p="launchparts">LaunchParts</button></h3>
-<span style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">Platform, 2026</span>
-</div>
-<p style="margin: 0; font-size: 16px; color: #454c55">Marketplace where engineers get quotes for manufactured parts.</p>
+<section id="own" class="group">
+<div class="group-head"><h2>Own projects</h2><span class="mono">05</span></div>
+<div class="grid">
+<article class="card card-feature">
+<img class="card-img pop-img" src="images/projects/launchparts.jpg" alt="LaunchParts screenshot" data-p="launchparts" loading="lazy">
+<div class="card-body">
+<h3><button type="button" class="pop-open pop-title" data-p="launchparts">LaunchParts</button></h3>
+<p>Marketplace where engineers get quotes for manufactured parts.</p>
 <button type="button" class="pop-open pop-more" data-p="launchparts" aria-label="Read more about LaunchParts">Read more</button>
-<a href="https://launchparts.com/" style="margin-top: 4px; font-size: 14px">launchparts.com</a>
+<div class="card-foot"><span class="mono">Platform, 2026</span><a href="https://launchparts.com/">launchparts.com</a></div>
 </div>
 </article>
-<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-<article style="flex: 1; background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
-<img src="images/projects/d20.jpg" alt="D20 Drums module" data-p="d20" class="pop-img" style="display: block; width: 100%; aspect-ratio: 16 / 8; object-fit: cover; border-bottom: 1px solid #dde1e6">
-<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 4px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px">
-<h3 style="margin: 0; font-size: 18px; font-weight: 700"><button type="button" class="pop-open pop-title" data-p="d20">D20 Drums</button></h3>
-<span style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">Hardware, 2025</span>
-</div>
-<p style="margin: 0; font-size: 14px; color: #454c55">Electronic drum module: hardware, firmware and a phone app.</p>
+<article class="card">
+<img class="card-img pop-img" src="images/projects/d20.jpg" alt="D20 Drums module" data-p="d20" loading="lazy">
+<div class="card-body">
+<h3><button type="button" class="pop-open pop-title" data-p="d20">D20 Drums</button></h3>
+<p>Electronic drum module: hardware, firmware and a phone app.</p>
 <button type="button" class="pop-open pop-more" data-p="d20" aria-label="Read more about D20 Drums">Read more</button>
-<a href="https://d20drums.com/" style="margin-top: 2px; font-size: 14px">d20drums.com</a>
+<div class="card-foot"><span class="mono">Hardware, 2025</span><a href="https://d20drums.com/">d20drums.com</a></div>
 </div>
 </article>
-<article style="flex: 1; background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
-<img src="images/projects/microcloud.jpg" alt="IOT Microcloud screenshot" data-p="microcloud" class="pop-img" style="display: block; width: 100%; aspect-ratio: 16 / 8; object-fit: cover; object-position: top center; border-bottom: 1px solid #dde1e6">
-<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 4px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px">
-<h3 style="margin: 0; font-size: 18px; font-weight: 700"><button type="button" class="pop-open pop-title" data-p="microcloud">IOT Microcloud</button></h3>
-<span style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">Platform, 2023</span>
-</div>
-<p style="margin: 0; font-size: 14px; color: #454c55">Device management and telemetry dashboard for IoT hardware.</p>
+<article class="card">
+<img class="card-img pop-img" src="images/projects/microcloud.jpg" alt="IOT Microcloud screenshot" data-p="microcloud" loading="lazy">
+<div class="card-body">
+<h3><button type="button" class="pop-open pop-title" data-p="microcloud">IOT Microcloud</button></h3>
+<p>Device management and telemetry dashboard for IoT hardware.</p>
 <button type="button" class="pop-open pop-more" data-p="microcloud" aria-label="Read more about IOT Microcloud">Read more</button>
-<a href="http://iotmicrocloud.com/" style="margin-top: 2px; font-size: 14px">iotmicrocloud.com</a>
+<div class="card-foot"><span class="mono">Platform, 2023</span><a href="http://iotmicrocloud.com/">iotmicrocloud.com</a></div>
 </div>
 </article>
-</div>
-<article style="flex: 1 1 400px; min-width: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
-<img src="images/projects/apache.jpg" alt="Apache board" style="display: block; width: 100%; aspect-ratio: 16 / 8; object-fit: cover; border-bottom: 1px solid #dde1e6">
-<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 4px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px">
-<h3 style="margin: 0; font-size: 18px; font-weight: 700">Apache board</h3>
-<span style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">Hardware, 2018</span>
-</div>
-<p style="margin: 0; font-size: 14px; color: #454c55">Home-etched microcontroller board with a display and VGA out.</p>
+<article class="card">
+<img class="card-img" src="images/projects/apache.jpg" alt="Apache board" loading="lazy">
+<div class="card-body">
+<h3>Apache board</h3>
+<p>Home-etched microcontroller board with a display and VGA out.</p>
+
+<div class="card-foot"><span class="mono">Hardware, 2018</span></div>
 </div>
 </article>
-<article style="flex: 1 1 400px; min-width: 0; background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
-<img src="images/projects/game.jpg" alt="3D game prototype screenshot" style="display: block; width: 100%; aspect-ratio: 16 / 8; object-fit: cover; border-bottom: 1px solid #dde1e6">
-<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 4px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px">
-<h3 style="margin: 0; font-size: 18px; font-weight: 700">3D game prototype</h3>
-<span style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">App, 2026</span>
-</div>
-<p style="margin: 0; font-size: 14px; color: #454c55">Game scene built in a 3D engine.</p>
+<article class="card">
+<img class="card-img" src="images/projects/game.jpg" alt="3D game prototype screenshot" loading="lazy">
+<div class="card-body">
+<h3>3D game prototype</h3>
+<p>Game scene built in a 3D engine.</p>
+
+<div class="card-foot"><span class="mono">App, 2026</span></div>
 </div>
 </article>
 </div>
 </section>
 
-<section id="client" style="display: flex; flex-direction: column; gap: 22px">
-<div style="display: flex; align-items: baseline; gap: 12px">
-<h2 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em">Client work</h2>
-<span style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #0b7a55">07</span>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px">
-<article style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
-<img src="images/projects/nms.jpg" alt="Network management system screenshot" data-p="nms" class="pop-img" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; border-bottom: 1px solid #dde1e6">
-<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 4px; flex: 1">
-<h3 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3"><button type="button" class="pop-open pop-title" data-p="nms">Network management system</button></h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Monitoring and control console for a satellite network.</p>
+<section id="client" class="group">
+<div class="group-head"><h2>Client work</h2><span class="mono">07</span></div>
+<div class="grid">
+<article class="card">
+<img class="card-img pop-img" src="images/projects/nms.jpg" alt="Network management system screenshot" data-p="nms" loading="lazy">
+<div class="card-body">
+<h3><button type="button" class="pop-open pop-title" data-p="nms">Network management system</button></h3>
+<p>Monitoring and control console for a satellite network.</p>
 <button type="button" class="pop-open pop-more" data-p="nms" aria-label="Read more about Network management system">Read more</button>
-<div style="margin-top: auto; padding-top: 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">Hughes, 2021</div>
+<div class="card-foot"><span class="mono">Hughes, 2021</span></div>
 </div>
 </article>
-<article style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
-<img src="images/projects/planning.jpg" alt="Mission planning console screenshot" data-p="planning" class="pop-img" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; border-bottom: 1px solid #dde1e6">
-<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 4px; flex: 1">
-<h3 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3"><button type="button" class="pop-open pop-title" data-p="planning">Mission planning console</button></h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Map-based planning and status view for field terminals.</p>
+<article class="card">
+<img class="card-img pop-img" src="images/projects/planning.jpg" alt="Mission planning console screenshot" data-p="planning" loading="lazy">
+<div class="card-body">
+<h3><button type="button" class="pop-open pop-title" data-p="planning">Mission planning console</button></h3>
+<p>Map-based planning and status view for field terminals.</p>
 <button type="button" class="pop-open pop-more" data-p="planning" aria-label="Read more about Mission planning console">Read more</button>
-<div style="margin-top: auto; padding-top: 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">Hughes</div>
+<div class="card-foot"><span class="mono">Hughes</span></div>
 </div>
 </article>
-<article style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
-<img src="images/projects/ems.jpg" alt="EMS controller and emulator screenshot" data-p="ems" class="pop-img" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; border-bottom: 1px solid #dde1e6">
-<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 4px; flex: 1">
-<h3 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3"><button type="button" class="pop-open pop-title" data-p="ems">EMS controller and emulator</button></h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Controller for modem hardware, with an emulator for testing without it.</p>
+<article class="card">
+<img class="card-img pop-img" src="images/projects/ems.jpg" alt="EMS controller and emulator screenshot" data-p="ems" loading="lazy">
+<div class="card-body">
+<h3><button type="button" class="pop-open pop-title" data-p="ems">EMS controller and emulator</button></h3>
+<p>Controller for modem hardware, with an emulator for testing without it.</p>
 <button type="button" class="pop-open pop-more" data-p="ems" aria-label="Read more about EMS controller and emulator">Read more</button>
-<div style="margin-top: auto; padding-top: 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">Hughes, 2021</div>
+<div class="card-foot"><span class="mono">Hughes, 2021</span></div>
 </div>
 </article>
-<article style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
-<img src="images/projects/iot-cloud.jpg" alt="Consumer IoT cloud screenshot" data-p="iot-cloud" class="pop-img" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; border-bottom: 1px solid #dde1e6">
-<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 4px; flex: 1">
-<h3 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3"><button type="button" class="pop-open pop-title" data-p="iot-cloud">Consumer IoT cloud</button></h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Cloud backend for connected consumer devices.</p>
+<article class="card">
+<img class="card-img pop-img" src="images/projects/iot-cloud.jpg" alt="Consumer IoT cloud screenshot" data-p="iot-cloud" loading="lazy">
+<div class="card-body">
+<h3><button type="button" class="pop-open pop-title" data-p="iot-cloud">Consumer IoT cloud</button></h3>
+<p>Cloud backend for connected consumer devices.</p>
 <button type="button" class="pop-open pop-more" data-p="iot-cloud" aria-label="Read more about Consumer IoT cloud">Read more</button>
-<div style="margin-top: auto; padding-top: 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">Client work</div>
+<div class="card-foot"><span class="mono">Client work</span></div>
 </div>
 </article>
-<article style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
-<img src="images/projects/claims.jpg" alt="Healthcare claims analytics screenshot" data-p="claims" class="pop-img" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; border-bottom: 1px solid #dde1e6">
-<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 4px; flex: 1">
-<h3 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3"><button type="button" class="pop-open pop-title" data-p="claims">Healthcare claims analytics</button></h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Batch analytics that flags fraud and errors in claims data.</p>
+<article class="card">
+<img class="card-img pop-img" src="images/projects/claims.jpg" alt="Healthcare claims analytics screenshot" data-p="claims" loading="lazy">
+<div class="card-body">
+<h3><button type="button" class="pop-open pop-title" data-p="claims">Healthcare claims analytics</button></h3>
+<p>Batch analytics that flags fraud and errors in claims data.</p>
 <button type="button" class="pop-open pop-more" data-p="claims" aria-label="Read more about Healthcare claims analytics">Read more</button>
-<div style="margin-top: auto; padding-top: 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">Client work</div>
+<div class="card-foot"><span class="mono">Client work</span></div>
 </div>
 </article>
-<article style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
-<img src="images/projects/metlin.jpg" alt="METLIN metabolite search screenshot" data-p="metlin" class="pop-img" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; border-bottom: 1px solid #dde1e6">
-<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 4px; flex: 1">
-<h3 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3"><button type="button" class="pop-open pop-title" data-p="metlin">METLIN metabolite search</button></h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Search tools and a results dashboard for a metabolite database.</p>
+<article class="card">
+<img class="card-img pop-img" src="images/projects/metlin.jpg" alt="METLIN metabolite search screenshot" data-p="metlin" loading="lazy">
+<div class="card-body">
+<h3><button type="button" class="pop-open pop-title" data-p="metlin">METLIN metabolite search</button></h3>
+<p>Search tools and a results dashboard for a metabolite database.</p>
 <button type="button" class="pop-open pop-more" data-p="metlin" aria-label="Read more about METLIN metabolite search">Read more</button>
-<div style="margin-top: auto; padding-top: 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">Scripps Research</div>
+<div class="card-foot"><span class="mono">Scripps Research</span></div>
 </div>
 </article>
-<article style="background: #ffffff; border: 1px solid #dde1e6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column">
-<img src="images/projects/rfapps.jpg" alt="RF test apps screenshot" data-p="rfapps" class="pop-img" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; border-bottom: 1px solid #dde1e6">
-<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 4px; flex: 1">
-<h3 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3"><button type="button" class="pop-open pop-title" data-p="rfapps">RF test apps</button></h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Windows apps for RF measurements and thermal chamber control.</p>
+<article class="card">
+<img class="card-img pop-img" src="images/projects/rfapps.jpg" alt="RF test apps screenshot" data-p="rfapps" loading="lazy">
+<div class="card-body">
+<h3><button type="button" class="pop-open pop-title" data-p="rfapps">RF test apps</button></h3>
+<p>Windows apps for RF measurements and thermal chamber control.</p>
 <button type="button" class="pop-open pop-more" data-p="rfapps" aria-label="Read more about RF test apps">Read more</button>
-<div style="margin-top: auto; padding-top: 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">Client work</div>
+<div class="card-foot"><span class="mono">Client work</span></div>
 </div>
 </article>
 </div>
 </section>
 
-<section id="personal" style="display: flex; flex-direction: column; gap: 22px">
-<div style="display: flex; align-items: baseline; gap: 12px">
-<h2 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em">Personal and open source</h2>
-<span style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #0b7a55">07</span>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 40px; border-top: 1px solid #dde1e6">
-<article style="display: flex; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid #dde1e6">
-
-<img src="images/projects/light.jpg" alt="Light controller screenshot" style="flex: none; display: block; width: 104px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid #dde1e6">
-<div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
-<h3 style="margin: 0; font-size: 16px; font-weight: 600">Light controller</h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Board that drives light strings and LEDs.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">
-<span>Hardware, 2017</span>
-</div>
+<section id="personal" class="group">
+<div class="group-head"><h2>Personal and open source</h2><span class="mono">07</span></div>
+<div class="rows">
+<article class="row">
+<img class="row-img" src="images/projects/light.jpg" alt="Light controller screenshot" loading="lazy">
+<div class="row-body">
+<h3>Light controller</h3>
+<p>Board that drives light strings and LEDs.</p>
+<div class="row-foot"><span class="mono">Hardware, 2017</span></div>
 </div>
 </article>
-<article style="display: flex; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid #dde1e6">
-
-<img src="images/projects/ledgrid.jpg" alt="Multi-protocol control screenshot" style="flex: none; display: block; width: 104px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid #dde1e6">
-<div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
-<h3 style="margin: 0; font-size: 16px; font-weight: 600">Multi-protocol control</h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Communications project: one light panel controlled over IR, 433 MHz, Bluetooth, LoRaWAN and others.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">
-<span>Hardware, 2019</span>
-</div>
+<article class="row">
+<img class="row-img" src="images/projects/ledgrid.jpg" alt="Multi-protocol control screenshot" loading="lazy">
+<div class="row-body">
+<h3>Multi-protocol control</h3>
+<p>Communications project: one light panel controlled over IR, 433 MHz, Bluetooth, LoRaWAN and others.</p>
+<div class="row-foot"><span class="mono">Hardware, 2019</span></div>
 </div>
 </article>
-<article style="display: flex; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid #dde1e6">
-
-<img src="images/projects/chartstream.jpg" alt="Chartstream screenshot" style="flex: none; display: block; width: 104px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid #dde1e6">
-<div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
-<h3 style="margin: 0; font-size: 16px; font-weight: 600">Chartstream</h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Multi-chart market data dashboard.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">
-<span>App, 2026</span>
-</div>
+<article class="row">
+<img class="row-img" src="images/projects/chartstream.jpg" alt="Chartstream screenshot" loading="lazy">
+<div class="row-body">
+<h3>Chartstream</h3>
+<p>Multi-chart market data dashboard.</p>
+<div class="row-foot"><span class="mono">App, 2026</span></div>
 </div>
 </article>
-<article style="display: flex; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid #dde1e6">
-
-<img src="images/projects/sequencer.jpg" alt="Step sequencer screenshot" style="flex: none; display: block; width: 104px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid #dde1e6">
-<div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
-<h3 style="margin: 0; font-size: 16px; font-weight: 600">Step sequencer</h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Drum sequencer with tempo sync.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">
-<span>App, 2026</span>
-</div>
+<article class="row">
+<img class="row-img" src="images/projects/sequencer.jpg" alt="Step sequencer screenshot" loading="lazy">
+<div class="row-body">
+<h3>Step sequencer</h3>
+<p>Drum sequencer with tempo sync.</p>
+<div class="row-foot"><span class="mono">App, 2026</span></div>
 </div>
 </article>
-<article style="display: flex; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid #dde1e6">
-
-<img src="images/projects/sdinspector.jpg" alt="SD Inspector screenshot" style="flex: none; display: block; width: 104px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid #dde1e6">
-<div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
-<h3 style="margin: 0; font-size: 16px; font-weight: 600">SD Inspector</h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Desktop viewer for generated images and their settings.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">
-<span>App, 2026</span>
-</div>
+<article class="row">
+<img class="row-img" src="images/projects/sdinspector.jpg" alt="SD Inspector screenshot" loading="lazy">
+<div class="row-body">
+<h3>SD Inspector</h3>
+<p>Desktop viewer for generated images and their settings.</p>
+<div class="row-foot"><span class="mono">App, 2026</span></div>
 </div>
 </article>
-<article style="display: flex; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid #dde1e6">
-
-<div aria-hidden="true" style="flex: none; width: 104px; height: 68px; box-sizing: border-box; border-radius: 8px; border: 1px solid #dde1e6; background: #ffffff; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">repo</div>
-<div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
-<h3 style="margin: 0; font-size: 16px; font-weight: 600">ExplorerSortLock</h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Windows tray app that keeps one sort order across all folders.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">
-<span>App, 2026</span>
-<a href="https://github.com/mattehicks/ExplorerSortLock">GitHub</a></div>
+<article class="row">
+<div class="row-img row-none mono" aria-hidden="true">repo</div>
+<div class="row-body">
+<h3>ExplorerSortLock</h3>
+<p>Windows tray app that keeps one sort order across all folders.</p>
+<div class="row-foot"><span class="mono">App, 2026</span><a href="https://github.com/mattehicks/ExplorerSortLock">GitHub</a></div>
 </div>
 </article>
-<article style="display: flex; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid #dde1e6">
-
-<div aria-hidden="true" style="flex: none; width: 104px; height: 68px; box-sizing: border-box; border-radius: 8px; border: 1px solid #dde1e6; background: #ffffff; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">repo</div>
-<div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
-<h3 style="margin: 0; font-size: 16px; font-weight: 600">HTML Thumbnail Provider</h3>
-<p style="margin: 0; font-size: 14px; color: #454c55">Shows page previews for .html files in Windows Explorer.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #59616c">
-<span>App, 2026</span>
-<a href="https://github.com/mattehicks/html-thumbnail-provider">GitHub</a></div>
+<article class="row">
+<div class="row-img row-none mono" aria-hidden="true">repo</div>
+<div class="row-body">
+<h3>HTML Thumbnail Provider</h3>
+<p>Shows page previews for .html files in Windows Explorer.</p>
+<div class="row-foot"><span class="mono">App, 2026</span><a href="https://github.com/mattehicks/html-thumbnail-provider">GitHub</a></div>
 </div>
 </article>
 </div>
 </section>
 
-<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 20px; border-top: 1px solid #dde1e6; font-size: 14px; color: #59616c">
-<span>Matt Hicks</span>
-<span style="display: flex; flex-wrap: wrap; gap: 8px 24px"><a href="http://bigdatasoup.com/">Big Data Soup LLC</a><a href="http://iotmicrocloud.com/">IOT Micro-Cloud LLC</a></span>
-</footer>
+<footer class="foot"><span>Matt Hicks</span></footer>
+</main>
 
-</div>
 </div>
 
 <dialog class="pop" id="pop" aria-labelledby="pop-title">
@@ -357,8 +399,9 @@ dialog.pop::backdrop { background: rgba(18,21,26,.55); }
 </dialog>
 
 <template id="t-launchparts" data-title="LaunchParts" data-meta="Own product, 2026">
+<div class="pop-col pop-col-text">
 <p class="pop-lead">B2B manufacturing marketplace that connects prototype builders with qualified manufacturers. Engineers upload a CAD file and post a request for quote, suppliers bid, and payment runs through escrow.</p>
-<figure class="pop-hero"><a href="images/projects/launchparts.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/projects/launchparts.jpg" alt="LaunchParts screenshot"></a></figure>
+<div class="pop-text">
 <h3>What I built</h3>
 <p>I designed and built the whole platform: marketplace architecture, bid management, secure file exchange, subscription services and commission-based payment processing. I also own the business strategy and the go-to-market work.</p>
 <h3>How it runs</h3>
@@ -366,11 +409,18 @@ dialog.pop::backdrop { background: rgba(18,21,26,.55); }
 <p>A serverless pipeline on AWS Lambda turns Notion databases into a weekly digest and scheduled social posts, so marketing for the marketplace runs without staff.</p>
 <p class="pop-stack"><span>Stack</span>Angular, Node.js, TypeScript, AWS ECS Fargate, MongoDB Atlas, Redis, Stripe Connect, SQS, SES, CloudFront, Lambda</p>
 <p class="pop-link"><a href="https://launchparts.com/" target="_blank" rel="noopener">launchparts.com</a></p>
+</div>
+</div>
+<div class="pop-col pop-col-media">
+<div class="pop-hero"><figure><a href="images/projects/launchparts.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/projects/launchparts.jpg" alt="LaunchParts screenshot" loading="lazy"></a></figure></div>
+
+</div>
 </template>
 
 <template id="t-d20" data-title="D20 Drums" data-meta="Own product, 2025">
+<div class="pop-col pop-col-text">
 <p class="pop-lead">Electronic drum module built from scratch: trigger input board, enclosure, firmware, MIDI output and a phone app for editing drum kits.</p>
-<figure class="pop-hero"><a href="images/projects/d20.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/projects/d20.jpg" alt="D20 Drums module"></a></figure>
+<div class="pop-text">
 <h3>Firmware</h3>
 <p>The firmware is C++ on the ESP32 under FreeRTOS. Input sampling, MIDI and Bluetooth each run as their own task, pinned to a core on the dual-core chip and connected by fixed-depth queues with bounded receive timeouts. Shared peripherals are guarded by mutexes taken with bounded waits, which removed watchdog resets under sustained trigger load.</p>
 <p>Runtime memory instrumentation tracks each task's stack high-water mark, the minimum free heap and the largest free block, so fragmentation and stack exhaustion show up before they reach the field. MIDI goes out over UART at 31,250 baud and over Bluetooth LE. Instrument configurations are schema-validated JSON stored in on-device NVS, and one configuration serves both the 10-input and 20-input hardware.</p>
@@ -378,25 +428,38 @@ dialog.pop::backdrop { background: rgba(18,21,26,.55); }
 <p>A bench harness characterizes the 20-channel analog front end: two 16:1 multiplexers plus direct ADC pins at 12-bit resolution, with per-jack tip and ring channel mapping and normalization of continuous-controller pedal inputs. Builds are reproducible PlatformIO builds, with per-task stack sizes and toolchain settings kept in version control.</p>
 <h3>Board, app and enclosure</h3>
 <p>The rest of the work is embedded integration with sensors, a phone app that talks to the module over Bluetooth, and 3D CAD for the enclosure.</p>
-<figure><a href="images/popups/d20-board.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/d20-board.jpg" alt="Input board with the phone app" loading="lazy"></a><figcaption>Input board with the phone app</figcaption></figure>
-<figure><a href="images/popups/d20-app.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/d20-app.jpg" alt="Kit selection in the app" loading="lazy"></a><figcaption>Kit selection in the app</figcaption></figure>
-<figure><a href="images/popups/d20-enclosure.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/d20-enclosure.jpg" alt="Enclosure drawing" loading="lazy"></a><figcaption>Enclosure drawing</figcaption></figure>
 <p class="pop-stack"><span>Stack</span>ESP32, FreeRTOS, C++, PlatformIO, Bluetooth LE, MIDI, UART</p>
 <p class="pop-link"><a href="https://d20drums.com/" target="_blank" rel="noopener">d20drums.com</a></p>
+</div>
+</div>
+<div class="pop-col pop-col-media">
+<div class="pop-hero"><figure><a href="images/projects/d20.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/projects/d20.jpg" alt="D20 Drums module" loading="lazy"></a></figure></div>
+<div class="pop-gallery"><figure><a href="images/popups/d20-board.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/d20-board.jpg" alt="Input board with the phone app" loading="lazy"></a><figcaption>Input board with the phone app</figcaption></figure>
+<figure><a href="images/popups/d20-app.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/d20-app.jpg" alt="Kit selection in the app" loading="lazy"></a><figcaption>Kit selection in the app</figcaption></figure>
+<figure><a href="images/popups/d20-enclosure.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/d20-enclosure.jpg" alt="Enclosure drawing" loading="lazy"></a><figcaption>Enclosure drawing</figcaption></figure></div>
+</div>
 </template>
 
 <template id="t-microcloud" data-title="IOT Microcloud" data-meta="Own product, 2023">
+<div class="pop-col pop-col-text">
 <p class="pop-lead">A white-label platform for logistics, device messaging, content management and other uses.</p>
-<figure class="pop-hero"><a href="images/projects/microcloud.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/projects/microcloud.jpg" alt="IOT Microcloud screenshot"></a></figure>
+<div class="pop-text">
 <p>It is an industrial IoT platform with CRM modules, real-time device telemetry and operator dashboards. Devices are registered, sent commands and monitored from a web dashboard, and each device's history can be reviewed there.</p>
 <p>An Android app is published on Google Play, with support for edge devices and sensors. The interface work includes real-time data sockets, telemetry displays and 3D models for device visualization.</p>
 <p class="pop-stack"><span>Stack</span>Microservices, MQTT, web dashboard, Android</p>
 <p class="pop-link"><a href="http://iotmicrocloud.com/" target="_blank" rel="noopener">iotmicrocloud.com</a></p>
+</div>
+</div>
+<div class="pop-col pop-col-media">
+<div class="pop-hero"><figure><a href="images/projects/microcloud.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/projects/microcloud.jpg" alt="IOT Microcloud screenshot" loading="lazy"></a></figure></div>
+
+</div>
 </template>
 
 <template id="t-nms" data-title="Network management system" data-meta="Hughes, 2021">
+<div class="pop-col pop-col-text">
 <p class="pop-lead">A network manager, command-and-control platform and content management system in one, built over two years for satellite communications programs.</p>
-<figure class="pop-hero"><a href="images/projects/nms.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/projects/nms.jpg" alt="Network management system screenshot"></a></figure>
+<div class="pop-text">
 <p>It combined several operator interfaces with a microservices back end written in more than one language. It handled hierarchical data entities, several authentication methods and databases, and Python and Java analysis modules running in the background. It connected to remote edge devices and local network hardware, each through a hand-written interface module for its protocol.</p>
 <h3>What it had to do</h3>
 <ul>
@@ -408,17 +471,23 @@ dialog.pop::backdrop { background: rgba(18,21,26,.55); }
 </ul>
 <h3>Architecture</h3>
 <p>The core components were written in Java and worked from live data in MongoDB and MySQL. The system was deployed with WildFly and Docker containers in remote private environments. Custom Python services ran as an intermediate ETL step, cleaning incoming data and matching it against stored entities. Search and analysis used Elasticsearch, Logstash and Kibana. Dashboards and graphs used Grafana, with PDF generation for reports.</p>
-<figure><a href="images/popups/nms-architecture.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/nms-architecture.jpg" alt="Platform architecture diagrams" loading="lazy"></a><figcaption>Platform architecture diagrams</figcaption></figure>
 <h3>My part</h3>
 <p>I was one of three engineers building these network management and command-and-control platforms for Army, Navy and Space Force programs. I wrote the Java gRPC terminal-interface service, the TCP/UDP device interfaces and the Python import daemons, and moved the operator console to Angular and TypeScript while the system stayed in service. I also wrote interface control documents and gRPC definitions, ran live demonstrations and trained operators.</p>
 <h3>Result</h3>
 <p>Successful demos and field tests, and multiple contract extensions.</p>
 <p class="pop-stack"><span>Stack</span>Java, Python, Angular, TypeScript, gRPC, Kafka, MongoDB, MySQL, WildFly, Docker, Elasticsearch, Grafana</p>
+</div>
+</div>
+<div class="pop-col pop-col-media">
+<div class="pop-hero"><figure><a href="images/projects/nms.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/projects/nms.jpg" alt="Network management system screenshot" loading="lazy"></a></figure></div>
+<div class="pop-gallery"><figure><a href="images/popups/nms-architecture.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/nms-architecture.jpg" alt="Platform architecture diagrams" loading="lazy"></a><figcaption>Platform architecture diagrams</figcaption></figure></div>
+</div>
 </template>
 
 <template id="t-planning" data-title="Mission planning console" data-meta="Hughes">
+<div class="pop-col pop-col-text">
 <p class="pop-lead">Map-based tool for building network plans from terminals, nodes and links. It warns the planner when a plan conflicts with the state of the network, such as a beam outage.</p>
-<figure class="pop-hero"><a href="images/popups/planning.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/planning.jpg" alt="Mission planning console screenshot"></a></figure>
+<div class="pop-text">
 <p>This is the planning and operator interface of the Hughes network management platform.</p>
 <h3>Interface</h3>
 <p>The first version was written in plain JavaScript with dynamic page loading. CRUD screens used internal APIs to add and remove entities and to manage user permissions. A mapping framework displayed real-time telemetry from field units, with layered drop-downs and labels. After a successful demo, funding was secured to rebuild the interface with Angular and TypeScript.</p>
@@ -431,20 +500,34 @@ dialog.pop::backdrop { background: rgba(18,21,26,.55); }
 <h3>Related modules</h3>
 <p>Other modules I delivered on the same programs include PACE planning, proxy messaging, real-time audio and video streams, and battlefield simulation and situational-awareness prototypes with 3D visualization, map overlays and telemetry displays.</p>
 <p class="pop-stack"><span>Stack</span>JavaScript, Angular, TypeScript, gRPC, mapping framework</p>
+</div>
+</div>
+<div class="pop-col pop-col-media">
+<div class="pop-hero"><figure><a href="images/popups/planning.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/planning.jpg" alt="Mission planning console screenshot" loading="lazy"></a></figure></div>
+
+</div>
 </template>
 
 <template id="t-ems" data-title="EMS controller and emulator" data-meta="Hughes, 2021">
+<div class="pop-col pop-col-text">
 <p class="pop-lead">Controller that manages modem hardware, with an emulator that stands in for the hardware so the rest of the system can be developed and tested without it.</p>
-<figure class="pop-hero"><a href="images/popups/ems.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/ems.jpg" alt="EMS controller and emulator screenshot"></a></figure>
+<div class="pop-text">
 <p>The network management platform reached each kind of modem and terminal through its own hand-written interface module. I led development of the network hardware controllers, modem drivers and terminal integrations, across hardware from several vendors.</p>
 <p>The emulators and UDP drivers were delivered as production software alongside the controllers. The interfaces were specified in interface control documents and gRPC definitions that I wrote, covering modems, terminals and the wider network stack.</p>
 <p>Test planning, integration and verification covered hardware and software for multiple Navy platforms.</p>
 <p class="pop-stack"><span>Stack</span>Java, Python, gRPC, UDP, REST interfaces</p>
+</div>
+</div>
+<div class="pop-col pop-col-media">
+<div class="pop-hero"><figure><a href="images/popups/ems.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/ems.jpg" alt="EMS controller and emulator screenshot" loading="lazy"></a></figure></div>
+
+</div>
 </template>
 
 <template id="t-iot-cloud" data-title="Consumer IoT cloud" data-meta="Client work">
+<div class="pop-col pop-col-text">
 <p class="pop-lead">AWS back end for connected consumer products, taking more than 10,000 device messages a minute.</p>
-<figure class="pop-hero"><a href="images/popups/iot-cloud.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/iot-cloud.jpg" alt="Consumer IoT cloud screenshot"></a></figure>
+<div class="pop-text">
 <p>I worked on this as a full-stack engineer and as lead cloud engineer for the production platform. Every component had to scale automatically for peak-hour traffic and tolerate faults. The Kinesis event stream is split into a database of event logs and a NoSQL store that holds the current state of each device, with Java services doing the heavy lifting.</p>
 <p>The cloud components are modular and easy to deploy, and services are simple to stop and start. CloudWatch catches failures and produces audits of daily activity. A local Kinesis build was part of the CI/CD setup to speed up development.</p>
 <p>The platform covered device fleet management, real-time services and customer web portals, and went from concept to production in about twelve months. Releases swapped versioned services into the running platform and tested them in place.</p>
@@ -457,41 +540,76 @@ dialog.pop::backdrop { background: rgba(18,21,26,.55); }
 <li>PostgreSQL warehouse</li>
 </ul>
 <p class="pop-stack"><span>Stack</span>AWS API Gateway, Kinesis, Firehose, Redshift, PostgreSQL, Java, Spring Boot, ECS, CloudWatch</p>
+</div>
+</div>
+<div class="pop-col pop-col-media">
+<div class="pop-hero"><figure><a href="images/popups/iot-cloud.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/iot-cloud.jpg" alt="Consumer IoT cloud screenshot" loading="lazy"></a></figure></div>
+
+</div>
 </template>
 
 <template id="t-claims" data-title="Healthcare claims analytics" data-meta="Client work">
+<div class="pop-col pop-col-text">
 <p class="pop-lead">Bulk analytics system contracted by a government healthcare association, built to find fraud and accounting discrepancies in claims data.</p>
-<figure class="pop-hero"><a href="images/popups/claims.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/claims.jpg" alt="Healthcare claims analytics screenshot"></a></figure>
+<div class="pop-text">
 <p>It runs analytics agents against the claims data warehouse to detect fraud, discrepancies and other causes of invalid accounting. The architecture was built with open source in mind: Hive, Spark, a Solr in-memory store and Java, producing large data sets that are read from memory and processed in a few hours.</p>
 <p>We later expanded this work into a broader enterprise analytics product. The modules were extended to handle more data schemas, packaged in Docker so each could be deployed independently, and connected through a central Kinesis event and message hub.</p>
 <p class="pop-stack"><span>Stack</span>Spark, Hive, Solr, Java, Kinesis Streams, Confluent</p>
+</div>
+</div>
+<div class="pop-col pop-col-media">
+<div class="pop-hero"><figure><a href="images/popups/claims.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/claims.jpg" alt="Healthcare claims analytics screenshot" loading="lazy"></a></figure></div>
+
+</div>
 </template>
 
 <template id="t-metlin" data-title="METLIN metabolite search" data-meta="Scripps Research">
+<div class="pop-col pop-col-text">
 <p class="pop-lead">Search tools, a results dashboard and data-service security for metabolomics and mass-spectrometry researchers at the Scripps Research Institute in La Jolla.</p>
-<figure class="pop-hero"><a href="images/projects/metlin.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/projects/metlin.jpg" alt="METLIN metabolite search screenshot"></a></figure>
+<div class="pop-text">
 <p>I worked on systems administration and software there, building applications for post-doctoral researchers locally and worldwide. Users reached the databases through custom Java libraries and through REST endpoints.</p>
 <h3>Search utilities</h3>
 <p>A set of Java utilities supported what are now called fuzzy searches: finding molecular compounds from a set of unknowns and an input envelope. The front end was JavaScript working on hierarchical result sets held as JSON objects in cache memory. Browser memory was a real constraint, which is where big-data techniques came in.</p>
-<figure><a href="images/popups/metlin-search.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/metlin-search.jpg" alt="Biotransformation search form" loading="lazy"></a><figcaption>Biotransformation search form</figcaption></figure>
 <h3>Results dashboard</h3>
 <p>A dashboard let users save their mass-spec result sets and build reports and summaries from their findings. It tied into the growing metabolite database, with a categorical mapping between metabolites and the documents users stored on the system. Researchers used it for early drafts in medical and bioscience work, in what is called untargeted metabolomics.</p>
-<figure><a href="images/popups/metlin-results.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/metlin-results.jpg" alt="Saved results and reports" loading="lazy"></a><figcaption>Saved results and reports</figcaption></figure>
 <h3>Security</h3>
 <p>PHP and Python code hardened the back-end servers and set download and data limits. Legitimate users downloaded very large data sets in sessions lasting hours, while others were trying to take data and disrupt the data service, so simple limits were not enough. Snort was deployed on the network to profile normal activity, identify users breaking the usage agreement and act on it.</p>
 <p class="pop-stack"><span>Stack</span>Java, JavaScript, REST, PHP, Python, Snort</p>
+</div>
+</div>
+<div class="pop-col pop-col-media">
+<div class="pop-hero"><figure><a href="images/projects/metlin.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/projects/metlin.jpg" alt="METLIN metabolite search screenshot" loading="lazy"></a></figure></div>
+<div class="pop-gallery"><figure><a href="images/popups/metlin-search.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/metlin-search.jpg" alt="Biotransformation search form" loading="lazy"></a><figcaption>Biotransformation search form</figcaption></figure>
+<figure><a href="images/popups/metlin-results.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/popups/metlin-results.jpg" alt="Saved results and reports" loading="lazy"></a><figcaption>Saved results and reports</figcaption></figure></div>
+</div>
 </template>
 
 <template id="t-rfapps" data-title="RF test apps" data-meta="Client work">
+<div class="pop-col pop-col-text">
 <p class="pop-lead">Windows desktop applications for automated RF measurements with pass/fail results, and for running temperature profiles on a thermal chamber.</p>
-<figure class="pop-hero"><a href="images/projects/rfapps.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/projects/rfapps.jpg" alt="RF test apps screenshot"></a></figure>
+<div class="pop-text">
 <p>I have built native Windows applications since 2010, in C++, C# and UWP. This work covered radio signal conversion software and Windows-based hardware test and automation systems for RF lab and integration work.</p>
 <p>It involved hardware and software integration and test automation across Perl, MATLAB, Modbus, VB, C# and WPF, including Modbus device control and thermal-profile execution with structured logging for hardware test benches. The work contributed to a satellite launch in 2012.</p>
 <p class="pop-stack"><span>Stack</span>C#, C++, WPF, MATLAB, Perl, Modbus</p>
+</div>
+</div>
+<div class="pop-col pop-col-media">
+<div class="pop-hero"><figure><a href="images/projects/rfapps.jpg" target="_blank" rel="noopener" title="Open full size in a new tab"><img src="images/projects/rfapps.jpg" alt="RF test apps screenshot" loading="lazy"></a></figure></div>
+
+</div>
 </template>
 
 <script>
 (function () {
+  var filters = document.querySelectorAll('.filter');
+  var groups = ['own', 'client', 'personal'];
+  function show(f) {
+    groups.forEach(function (g) { document.getElementById(g).hidden = !(f === 'all' || f === g); });
+    Array.prototype.forEach.call(filters, function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === f)); });
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(filters, function (b) { b.addEventListener('click', function () { show(b.dataset.f); }); });
+
   var dlg = document.getElementById('pop');
   if (!dlg || !dlg.showModal) return;
   var body = document.getElementById('pop-body');
@@ -502,7 +620,7 @@ dialog.pop::backdrop { background: rgba(18,21,26,.55); }
   var next = document.getElementById('pop-next');
   var order = Array.prototype.map.call(document.querySelectorAll('template[data-title]'), function (t) { return t.id.slice(2); });
   var PREFIX = '#project-';
-  var current = null, trigger = null;
+  var trigger = null;
 
   function tpl(id) { return document.getElementById('t-' + id); }
   function idFromHash() {
@@ -519,7 +637,6 @@ dialog.pop::backdrop { background: rgba(18,21,26,.55); }
     count.textContent = (i + 1) + ' / ' + order.length;
     prev.textContent = '← ' + tpl(p).dataset.title; prev.dataset.p = p;
     next.textContent = tpl(n).dataset.title + ' →'; next.dataset.p = n;
-    current = id;
   }
   function sync() {
     var id = idFromHash();
@@ -556,13 +673,6 @@ dialog.pop::backdrop { background: rgba(18,21,26,.55); }
     if (e.key === 'ArrowRight') open(next.dataset.p);
   });
   dlg.addEventListener('close', function () { if (trigger) { trigger.focus({ preventScroll: true }); trigger = null; } });
-  var filters = document.querySelectorAll('.filter');
-  var groups = ['own', 'client', 'personal'];
-  function show(f) {
-    groups.forEach(function (g) { document.getElementById(g).hidden = !(f === 'all' || f === g); });
-    Array.prototype.forEach.call(filters, function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === f)); });
-  }
-  Array.prototype.forEach.call(filters, function (b) { b.addEventListener('click', function () { show(b.dataset.f); }); });
   window.addEventListener('popstate', sync);
   window.addEventListener('hashchange', sync);
   sync();
